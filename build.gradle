@@ -1,0 +1,77 @@
+plugins {
+    id 'fabric-loom' version '1.6.12'
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    // Simple Voice Chat API 저장소 (voicechat-api 라이브러리)
+    maven {
+        name = "henkelmax.public"
+        url = "https://maven.maxhenkel.de/repository/public"
+    }
+    // Simple Voice Chat 모드 본체 저장소 (개발/테스트용, 실행 시에만 필요)
+    maven {
+        name = "Modrinth"
+        url = "https://api.modrinth.com/maven"
+        content {
+            includeGroup "maven.modrinth"
+        }
+    }
+    maven { url = "https://maven.fabricmc.net/" }
+    mavenCentral()
+}
+
+dependencies {
+    // Minecraft / Yarn / Fabric Loader
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    // Fabric API
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // Simple Voice Chat API (컴파일용 - de.maxhenkel.voicechat.api 패키지 클래스들)
+    modImplementation "de.maxhenkel.voicechat:voicechat-api:${project.voicechat_api_version}"
+
+    // Simple Voice Chat 모드 본체 (개발 중 실행 테스트용, 서버 관리자는 실제 jar를 별도 설치해야 함)
+    modRuntimeOnly "maven.modrinth:simple-voice-chat:fabric-${project.voicechat_mod_version}"
+
+    // Vosk (오프라인 음성 인식 - STT) 라이브러리
+    // 이 라이브러리는 내부에 각 OS(Windows/Linux/Mac)용 네이티브 파일을 포함하고 있어
+    // 별도 설치 없이 바로 동작합니다. include로 최종 jar 안에 함께 포함시킵니다.
+    implementation "com.alphacephei:vosk:0.3.45"
+    include "com.alphacephei:vosk:0.3.45"
+
+    // JSON 파싱용 (Gson은 Minecraft에 이미 포함되어 있어 별도 선언 불필요)
+}
+
+processResources {
+    inputs.property "version", project.version
+
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 17
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+jar {
+    from("LICENSE") {
+        rename { "${it}_${project.archivesBaseName}" }
+    }
+}

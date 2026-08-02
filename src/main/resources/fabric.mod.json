@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "koreanonly",
+  "version": "${version}",
+  "name": "Korean Only",
+  "description": "채팅과 음성으로 영어를 사용하면 즉시 사망시키는 모드",
+  "authors": [
+    "KoreanOnly Team"
+  ],
+  "contact": {
+    "homepage": "https://example.com"
+  },
+  "license": "MIT",
+  "icon": "assets/koreanonly/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.koreanonly.mod.KoreanOnlyMod"
+    ],
+    "voicechat": [
+      "com.koreanonly.mod.manager.KoreanOnlyVoicechatPlugin"
+    ]
+  },
+  "mixins": [
+    "mixins/koreanonly.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.6",
+    "fabric-api": "*",
+    "minecraft": "1.20.4",
+    "java": ">=17"
+  },
+  "suggests": {
+    "voicechat": "*"
+  }
+}
